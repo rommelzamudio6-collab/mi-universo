@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Un viaje por nuestro universo 💗</title>
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400&family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,600;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body, html {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: #060814;
+      font-family: 'Poppins', sans-serif;
+      color: #FFFFFF;
+    }
+
+    #space-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1.2s ease, transform 1.2s ease;
+      transform: scale(0.95);
+    }
+
+    .screen.active {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+    }
+
+    .btn-universe {
+      margin-top: 2rem;
+      padding: 0.8rem 2.2rem;
+      background: rgba(255, 214, 232, 0.2);
+      border: 1px solid #FFD6E8;
+      border-radius: 50px;
+      color: #FFD6E8;
+      font-family: 'Poppins', sans-serif;
+      font-size: 1.1rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 15px rgba(255, 214, 232, 0.3);
+      transition: all 0.4s ease;
+      animation: pulse 2s infinite;
+    }
+
+    .btn-universe:active {
+      background: #FFD6E8;
+      color: #060814;
+      transform: scale(1.05);
+    }
+
+    #screen-intro h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      color: #FFD6E8;
+      margin-bottom: 1rem;
+      text-shadow: 0 0 10px rgba(255, 214, 232, 0.5);
+      min-height: 3rem;
+    }
+
+    .polaroid-container {
+      position: relative;
+      width: 280px;
+      height: 370px;
+      background: #FFF6FB;
+      padding: 12px 12px 60px 12px;
+      border-radius: 8px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+      transform: rotate(-2deg);
+      transition: transform 0.5s ease;
+    }
+
+    .polaroid-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+      background-color: #111;
+    }
+
+    .polaroid-caption {
+      position: absolute;
+      bottom: 15px;
+      left: 0;
+      width: 100%;
+      font-family: 'Dancing Script', cursive;
+      color: #333;
+      font-size: 1.3rem;
+      text-align: center;
+    }
+
+    .phrase-overlay {
+      margin-top: 1.5rem;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: #F8D675;
+      font-style: italic;
+      max-width: 85%;
+    }
+
+    .love-box {
+      width: 90%;
+      max-width: 450px;
+      height: 220px;
+      background: rgba(78, 59, 119, 0.3);
+      border: 1px solid rgba(255, 214, 232, 0.4);
+      backdrop-filter: blur(12px);
+      border-radius: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.5rem;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+
+    .love-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.3rem;
+      color: #FFF6FB;
+      transition: opacity 0.4s ease;
+    }
+
+    .letter-card {
+      width: 90%;
+      max-width: 550px;
+      max-height: 60vh;
+      background: #FFF6FB;
+      color: #222;
+      border-radius: 15px;
+      padding: 2rem 1.5rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+      overflow-y: auto;
+      text-align: left;
+      font-family: 'Dancing Script', cursive;
+      font-size: 1.4rem;
+      line-height: 1.7;
+      border: 2px solid #F8D675;
+    }
+
+    .counter-container {
+      margin-top: 1.2rem;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.85rem;
+      color: #FFD6E8;
+    }
+
+    .counter-digits {
+      font-weight: 600;
+      color: #F8D675;
+    }
+
+    .final-heart {
+      font-size: 5rem;
+      cursor: pointer;
+      margin: 1.5rem 0;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      animation: heartbeat 1.5s infinite;
+      filter: drop-shadow(0 0 15px #FFD6E8);
+      touch-action: none;
+    }
+
+    .final-heart.pressing {
+      transform: scale(1.3) !important;
+      filter: drop-shadow(0 0 30px #F8D675) !important;
+      animation: none !important;
+    }
+
+    #secret-screen {
+      background: rgba(3, 4, 10, 0.98);
+      z-index: 100;
+    }
+
+    .secret-card {
+      max-width: 500px;
+      border-left: 3px solid #F8D675;
+      padding-left: 1.2rem;
+      text-align: left;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      color: #D7D7D7;
+      line-height: 1.6;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 10px rgba(255, 214, 232, 0.2); }
+      50% { box-shadow: 0 0 25px rgba(255, 214, 232, 0.6); }
+      100% { box-shadow: 0 0 10px rgba(255, 214, 232, 0.2); }
+    }
+
+    @keyframes heartbeat {
+      0% { transform: scale(1); }
+      15% { transform: scale(1.12); }
+      30% { transform: scale(1); }
+      45% { transform: scale(1.12); }
+      60% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <audio id="bg-music" loop preload="auto">
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <canvas id="space-canvas"></canvas>
+
+  <div class="screen active" id="screen-intro">
+    <h1 id="intro-typing"></h1>
+    <button class="btn-universe" id="btn-start" style="display: none;">Comenzar el viaje ✨</button>
+  </div>
+
+  <div class="screen" id="screen-memories">
+    <div class="polaroid-container" id="polaroid">
+      <img id="memory-img" src="" alt="Recuerdo">
+      <div class="polaroid-caption" id="memory-date">Cargando...</div>
+    </div>
+    <div class="phrase-overlay" id="memory-phrase"></div>
+    <button class="btn-universe" id="btn-next-memory" style="margin-top: 1.5rem;">Siguiente recuerdo 💞</button>
+  </div>
+
+  <div class="screen" id="screen-love">
+    <h2 style="font-family: 'Playfair Display'; color: #FFD6E8; margin-bottom: 1.5rem; font-size: 1.5rem;">Razones para amarte 💘</h2>
+    <div class="love-box">
+      <div class="love-text" id="love-reason">Toca para empezar...</div>
+    </div>
+    <button class="btn-universe" id="btn-next-reason">Siguiente razón 💗</button>
+  </div>
+
+  <div class="screen" id="screen-letter">
+    <div class="letter-card">
+      <p id="letter-text"></p>
+    </div>
+    <div class="counter-container">
+      Han pasado <span class="counter-digits" id="timer-days">00</span> días, 
+      <span class="counter-digits" id="timer-hours">00</span> horas y 
+      <span class="counter-digits" id="timer-mins">00</span> minutos juntos ❤️
+    </div>
+    <button class="btn-universe" id="btn-to-final" style="margin-top: 1rem;">Un último detalle ✨</button>
+  </div>
+
+  <div class="screen" id="screen-final">
+    <h2 style="font-family: 'Cormorant Garamond'; font-size: 1.8rem; color: #FFD6E8;">Si pudiera volver al pasado...</h2>
+    <p style="font-family: 'Playfair Display'; font-style: italic; margin: 1rem 0; color: #D7D7D7; font-size: 1rem;">Volvería a conocerte, a enamorarme y a elegirte siempre.</p>
+    
+    <div class="final-heart" id="final-heart">💗</div>
+    
+    <p id="press-instruction" style="font-size: 0.8rem; color: #888;">(Mantén presionado el corazón 5 segundos...)</p>
+    <p style="font-family: 'Dancing Script'; font-size: 1.8rem; color: #F8D675; margin-top: 1rem;">Gracias por existir. ∞</p>
+  </div>
+
+  <div class="screen" id="secret-screen">
+    <h2 style="font-family: 'Playfair Display'; color: #F8D675; margin-bottom: 1.2rem; font-size: 1.5rem;">Lo que nunca te he dicho... 💘</h2>
+    <div class="secret-card">
+      <p>Desde el primer momento en que te vi, supe que eras distinta. Me haces sentir en casa sin importar en dónde estemos. Admiro tu fuerza, tu ternura y la forma en que iluminas mi vida. Gracias por ser mi refugio y mi universo entero. Te amo infinitamente.</p>
+    </div>
+    <button class="btn-universe" onclick="location.reload();" style="margin-top: 2rem;">Volver a empezar 💗</button>
+  </div>
+
+  <script>
+    /* --- NOMBRES EXACTOS DE LAS FOTOS --- */
+    const fotos = [
+      { url: '1000003201.jpg', fecha: 'Un día especial', frase: 'Ese día descubrí que contigo todo era más bonito.' },
+      { url: '1000003200.jpg', fecha: 'Tu sonrisa', frase: 'Hay momentos que quisiera congelar para siempre.' },
+      { url: '1000003170.jpg', fecha: 'Nuestras locuras', frase: 'Amo cada una de tus ocurrencias y risas.' },
+      { url: '1000008509.jpg', fecha: 'Cerca de ti', frase: 'Un abrazo tuyo reinicia todo lo malo.' },
+      { url: '1000008508.jpg', fecha: 'Nuestro universo', frase: 'Y en tus ojos encontré mi lugar favorito.' }
+    ];
+
+    const razones = [
+      "1. Amo tu sonrisa cuando me miras.",
+      "2. Amo cómo me haces sentir seguro.",
+      "3. Amo la paz que me transmites.",
+      "4. Amo tus abrazos improvisados.",
+      "5. Amo tus ojitos brillando al hablar.",
+      "6. Amo tus mensajes a mitad del día.",
+      "7. Amo cómo haces que todo sea especial.",
+      "8. Amo tus ocurrencias divertidas.",
+      "9. Amo la forma en que cuidas de mí.",
+      "10. Amo absolutamente todo de ti..."
+    ];
+
+    const cartaTexto = "Mi amor:\n\nSi estás leyendo esto, quiero que recuerdes que no hay un solo día en que no me sienta la persona más afortunada por tenerte a mi lado. Este pequeño viaje por las estrellas es solo una muestra minúscula de todo el universo de sentimientos que despiertas en mí.\n\nGracias por cada risa, cada abrazo y cada instante juntos. Eres y siempre serás mi estrella favorita.";
+
+    const fechaInicio = new Date(2023, 0, 1); 
+
+    /* --- REPRODUCCIÓN DE AUDIO LOCAL (FORZADA EN INTERACCIÓN) --- */
+    const audio = document.getElementById('bg-music');
+    function initAudio() {
+      audio.volume = 0.15;
+      audio.play().then(() => {
+        console.log("Audio reproduciendo con éxito");
+      }).catch(err => {
+        console.log("Error de reproducción manual:", err);
+      });
+    }
+
+    /* --- CANVAS --- */
+    const canvas = document.getElementById('space-canvas');
+    const ctx = canvas.getContext('2d');
+    let width, height, stars = [], hearts = [];
+    const heartSymbols = ['💗', '💞', '💘'];
+
+    function initCanvas() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+      stars = [];
+      for (let i = 0; i < 120; i++) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          size: Math.random() * 2,
+          alpha: Math.random(),
+          speed: Math.random() * 0.02
+        });
+      }
+    }
+
+    function spawnHeart() {
+      if (hearts.length < 10) {
+        hearts.push({
+          x: Math.random() * width,
+          y: height + 20,
+          symbol: heartSymbols[Math.floor(Math.random() * heartSymbols.length)],
+          size: Math.random() * 18 + 10,
+          speed: Math.random() * 1.2 + 0.5,
+          alpha: 1
+        });
+      }
+    }
+
+    function animateCanvas() {
+      ctx.clearRect(0, 0, width, height);
+
+      ctx.fillStyle = "#FFF";
+      stars.forEach(star => {
+        star.alpha += star.speed;
+        if (star.alpha > 1 || star.alpha < 0) star.speed = -star.speed;
+        ctx.globalAlpha = Math.abs(star.alpha);
+        ctx.fillRect(star.x, star.y, star.size, star.size);
+      });
+
+      hearts.forEach((h, index) => {
+        h.y -= h.speed;
+        ctx.globalAlpha = h.alpha;
+        ctx.font = `${h.size}px serif`;
+        ctx.fillText(h.symbol, h.x, h.y);
+        if (h.y < -20) hearts.splice(index, 1);
+      });
+
+      requestAnimationFrame(animateCanvas);
+    }
+
+    setInterval(spawnHeart, 2500);
+    window.addEventListener('resize', initCanvas);
+    initCanvas();
+    animateCanvas();
+
+    /* --- NAVEGACIÓN --- */
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+    }
+
+    // Máquina de escribir Intro
+    const introText = "Para la persona más hermosa de mi universo... ✨";
+    let introIndex = 0;
+    function typeIntro() {
+      if (introIndex < introText.length) {
+        document.getElementById('intro-typing').innerHTML += introText.charAt(introIndex);
+        introIndex++;
+        setTimeout(typeIntro, 60);
+      } else {
+        document.getElementById('btn-start').style.display = 'inline-block';
+      }
+    }
+    setTimeout(typeIntro, 800);
+
+    // Botón iniciar
+    document.getElementById('btn-start').addEventListener('click', () => {
+      initAudio();
+      showScreen('screen-memories');
+      loadMemory(0);
+    });
+
+    // Galería
+    let currentPhoto = 0;
+    function loadMemory(index) {
+      const p = fotos[index];
+      const imgEl = document.getElementById('memory-img');
+      imgEl.src = p.url;
+      document.getElementById('memory-date').innerText = p.fecha;
+      document.getElementById('memory-phrase').innerText = p.frase;
+    }
+
+    document.getElementById('btn-next-memory').addEventListener('click', () => {
+      currentPhoto++;
+      if (currentPhoto < fotos.length) {
+        loadMemory(currentPhoto);
+      } else {
+        showScreen('screen-love');
+      }
+    });
+
+    // Razones
+    let currentReason = 0;
+    document.getElementById('btn-next-reason').addEventListener('click', () => {
+      const box = document.getElementById('love-reason');
+      box.style.opacity = 0;
+      setTimeout(() => {
+        box.innerText = razones[currentReason % razones.length];
+        box.style.opacity = 1;
+        currentReason++;
+        if (currentReason >= razones.length) {
+          document.getElementById('btn-next-reason').innerText = "Ir a la carta 📜";
+          document.getElementById('btn-next-reason').onclick = () => {
+            showScreen('screen-letter');
+            typeLetter();
+          };
+        }
+      }, 300);
+    });
+
+    // Carta y Contador
+    let letterIndex = 0;
+    function typeLetter() {
+      if (letterIndex < cartaTexto.length) {
+        const char = cartaTexto.charAt(letterIndex);
+        document.getElementById('letter-text').innerHTML += char === '\n' ? '<br>' : char;
+        letterIndex++;
+        setTimeout(typeLetter, 25);
+      }
+      audio.volume = 0.35;
+    }
+
+    function updateTimer() {
+      const now = new Date();
+      const diff = now - fechaInicio;
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / 1000 / 60) % 60);
+
+      document.getElementById('timer-days').innerText = days;
+      document.getElementById('timer-hours').innerText = hours < 10 ? '0' + hours : hours;
+      document.getElementById('timer-mins').innerText = mins < 10 ? '0' + mins : mins;
+    }
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    document.getElementById('btn-to-final').addEventListener('click', () => {
+      showScreen('screen-final');
+      audio.volume = 0.4;
+    });
+
+    /* --- CORAZÓN SECRETO --- */
+    const heartBtn = document.getElementById('final-heart');
+    const instructionText = document.getElementById('press-instruction');
+    let pressTimer = null;
+
+    function handlePressStart(e) {
+      if(e.cancelable) e.preventDefault();
+      heartBtn.classList.add('pressing');
+      instructionText.innerText = "Desbloqueando secreto...";
+      instructionText.style.color = "#F8D675";
+
+      pressTimer = setTimeout(() => {
+        heartBtn.classList.remove('pressing');
+        showScreen('secret-screen');
+      }, 5000); 
+    }
+
+    function handlePressEnd(e) {
+      if (pressTimer) {
+        clearTimeout(pressTimer);
+        pressTimer = null;
+      }
+      heartBtn.classList.remove('pressing');
+      instructionText.innerText = "(Mantén presionado el corazón 5 segundos...)";
+      instructionText.style.color = "#888";
+    }
+
+    heartBtn.addEventListener('pointerdown', handlePressStart);
+    heartBtn.addEventListener('pointerup', handlePressEnd);
+    heartBtn.addEventListener('pointerleave', handlePressEnd);
+    heartBtn.addEventListener('pointercancel', handlePressEnd);
+  </script>
+</body>
+</html>
